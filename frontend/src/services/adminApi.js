@@ -5,13 +5,21 @@ const getHeaders = (token) => ({
   Authorization: `Bearer ${token}`,
 });
 
+const safeJson = async (res) => {
+  try {
+    return await res.json();
+  } catch {
+    return {};
+  }
+};
+
 export const loginApi = async (email, password) => {
   const res = await fetch(`${API_URL}/auth/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email, password }),
   });
-  return { ok: res.ok, status: res.status, data: await res.json() };
+  return { ok: res.ok, status: res.status, data: await safeJson(res) };
 };
 
 export const fetchAdminDashboardData = async (token) => {
@@ -25,18 +33,31 @@ export const fetchAdminDashboardData = async (token) => {
     fetch(`${API_URL}/admin/walk-ins`, { headers }),
   ]);
 
-  if (statsRes.status === 401 || statsRes.status === 403) {
+  if (
+    [statsRes, bookingsRes, paymentsRes, pkgsRes, dietRes, walkInRes].some(
+      (r) => r.status === 401 || r.status === 403
+    )
+  ) {
     return { unauthorized: true };
   }
 
+  const [stats, bookings, payments, packages, dietitians, walkIns] = await Promise.all([
+    safeJson(statsRes),
+    safeJson(bookingsRes),
+    safeJson(paymentsRes),
+    safeJson(pkgsRes),
+    safeJson(dietRes),
+    safeJson(walkInRes),
+  ]);
+
   return {
     unauthorized: false,
-    stats: await statsRes.json(),
-    bookings: await bookingsRes.json(),
-    payments: await paymentsRes.json(),
-    packages: await pkgsRes.json(),
-    dietitians: await dietRes.json(),
-    walkIns: await walkInRes.json(),
+    stats: stats || { total_bookings: 0, paid_confirmed: 0, awaiting_confirmation: 0, walk_in_count: 0 },
+    bookings: Array.isArray(bookings) ? bookings : [],
+    payments: Array.isArray(payments) ? payments : [],
+    packages: Array.isArray(packages) ? packages : [],
+    dietitians: Array.isArray(dietitians) ? dietitians : [],
+    walkIns: Array.isArray(walkIns) ? walkIns : [],
   };
 };
 
@@ -46,7 +67,7 @@ export const updateBookingStatusApi = async (token, bookingId, status) => {
     headers: getHeaders(token),
     body: JSON.stringify({ status }),
   });
-  return { ok: res.ok, data: await res.json() };
+  return { ok: res.ok, data: await safeJson(res) };
 };
 
 export const createWalkInApi = async (token, payload) => {
@@ -55,7 +76,7 @@ export const createWalkInApi = async (token, payload) => {
     headers: getHeaders(token),
     body: JSON.stringify(payload),
   });
-  return { ok: res.ok, data: await res.json() };
+  return { ok: res.ok, data: await safeJson(res) };
 };
 
 export const savePackageApi = async (token, payload, editingId = null) => {
@@ -66,7 +87,15 @@ export const savePackageApi = async (token, payload, editingId = null) => {
     headers: getHeaders(token),
     body: JSON.stringify(payload),
   });
-  return { ok: res.ok, data: await res.json() };
+  return { ok: res.ok, data: await safeJson(res) };
+};
+
+export const archivePackageApi = async (token, packageId) => {
+  const res = await fetch(`${API_URL}/admin/packages/${packageId}/archive`, {
+    method: 'PATCH',
+    headers: getHeaders(token),
+  });
+  return { ok: res.ok, data: await safeJson(res) };
 };
 
 export const deletePackageApi = async (token, packageId) => {
@@ -74,5 +103,5 @@ export const deletePackageApi = async (token, packageId) => {
     method: 'DELETE',
     headers: getHeaders(token),
   });
-  return { ok: res.ok, data: await res.json() };
+  return { ok: res.ok, data: await safeJson(res) };
 };

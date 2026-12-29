@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1:3306
--- Generation Time: Dec 17, 2026 at 02:36 PM
+-- Generation Time: Dec 29, 2026 at 02:45 PM
 -- Server version: 10.4.28-MariaDB
 -- PHP Version: 8.1.17
 
@@ -62,10 +62,10 @@ CREATE TABLE `bookings` (
 --
 
 INSERT INTO `bookings` (`booking_id`, `patient_id`, `dietitian_id`, `package_id`, `booking_type`, `visit_mode`, `booking_date`, `status`, `meeting_or_visit_details`) VALUES
-(1, 3, 1, NULL, 'counselling', 'clinic', '2026-12-24 14:01:00', 'pending', 'Clinic visit: CareBridge Clinic, Biratnagar'),
-(2, 3, 1, NULL, 'counselling', 'clinic', '2026-12-24 14:01:00', 'pending', 'Clinic visit: CareBridge Clinic, Biratnagar'),
-(3, 3, 1, NULL, 'counselling', 'clinic', '2026-12-24 14:01:00', 'pending', 'Clinic visit: CareBridge Clinic, Biratnagar'),
-(4, 3, 1, NULL, 'counselling', 'clinic', '2026-12-24 14:01:00', 'pending', 'Clinic visit: CareBridge Clinic, Biratnagar');
+(1, 3, 1, NULL, 'counselling', 'clinic', '2026-12-24 14:01:00', 'cancelled', 'Clinic visit: CareBridge Clinic, Biratnagar'),
+(2, 3, 1, NULL, 'counselling', 'clinic', '2026-12-24 14:01:00', 'cancelled', 'Clinic visit: CareBridge Clinic, Biratnagar'),
+(3, 3, 1, NULL, 'counselling', 'clinic', '2026-12-24 14:01:00', 'cancelled', 'Clinic visit: CareBridge Clinic, Biratnagar'),
+(4, 3, 1, NULL, 'counselling', 'clinic', '2026-12-24 14:01:00', 'confirmed', 'Clinic visit: CareBridge Clinic, Biratnagar');
 
 -- --------------------------------------------------------
 
@@ -84,7 +84,8 @@ CREATE TABLE `dietitians` (
 --
 
 INSERT INTO `dietitians` (`dietitian_id`, `user_id`, `specialization`) VALUES
-(1, 2, 'General Dietitian');
+(1, 2, 'General Nutrition'),
+(2, 7, 'PCOS, PCOD & Period Health');
 
 -- --------------------------------------------------------
 
@@ -96,8 +97,10 @@ CREATE TABLE `packages` (
   `package_id` int(11) NOT NULL,
   `dietitian_id` int(11) NOT NULL,
   `package_name` varchar(100) NOT NULL,
+  `description` varchar(255) DEFAULT NULL,
   `duration` int(11) NOT NULL,
-  `price` decimal(10,2) NOT NULL
+  `price` decimal(10,2) NOT NULL,
+  `is_active` tinyint(1) NOT NULL DEFAULT 1
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
@@ -132,6 +135,7 @@ CREATE TABLE `payments` (
   `booking_id` int(11) NOT NULL,
   `amount` decimal(10,2) NOT NULL,
   `payment_status` varchar(30) NOT NULL,
+  `transaction_ref` varchar(100) DEFAULT NULL,
   `payment_date` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -139,11 +143,11 @@ CREATE TABLE `payments` (
 -- Dumping data for table `payments`
 --
 
-INSERT INTO `payments` (`payment_id`, `booking_id`, `amount`, `payment_status`, `payment_date`) VALUES
-(1, 1, 1000.00, 'pending', NULL),
-(2, 2, 1000.00, 'pending', NULL),
-(3, 3, 1000.00, 'pending', NULL),
-(4, 4, 1000.00, 'pending', NULL);
+INSERT INTO `payments` (`payment_id`, `booking_id`, `amount`, `payment_status`, `transaction_ref`, `payment_date`) VALUES
+(1, 1, 1000.00, 'pending', NULL, NULL),
+(2, 2, 1000.00, 'pending', NULL, NULL),
+(3, 3, 1000.00, 'pending', NULL, NULL),
+(4, 4, 1000.00, 'pending', NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -165,10 +169,11 @@ CREATE TABLE `users` (
 
 INSERT INTO `users` (`user_id`, `name`, `email`, `password_hash`, `role`) VALUES
 (1, 'Pooja Admin', 'admin@carebridge.com', '$2b$10$QJbVspVVSSQY0eBscFXTRe77aghJv7SQcDILbQu.g9QTK5sAzy2qS', 'admin'),
-(2, 'Test Dietitian', 'dietitian@carebridge.com', '$2b$10$9taYzY6E6KFJvvxHsXrXwuLfxqoHAJmUFhwIwqHU9hfm7vp57ho.S', 'dietitian'),
+(2, 'Priya Shrestha', 'priya@carebridge.com', '$2b$10$9taYzY6E6KFJvvxHsXrXwuLfxqoHAJmUFhwIwqHU9hfm7vp57ho.S', 'dietitian'),
 (3, 'Test Patient', 'testpatient01@gmail.com', '$2b$10$iIH4wECROm3xk9EHiiyu6.LRyJWRnXKCA.l0VVeMFiYsDEvhYbWo.', 'patient'),
 (5, 'Rama raj', 'rama@gmail.com', '$2b$10$38bO4J.qmCd3ve9LKEkjnufs5AxNKwgwtSzga2CjSegAb4pnKawb6', 'patient'),
-(6, 'Meena Bhandari', 'meena@gmail.com', '$2b$10$Bb96cjJ9c62HraSCHfW60eBkONpO4B/JT8Hcfl3F2shhrIWRA70Lm', 'patient');
+(6, 'Meena Bhandari', 'meena@gmail.com', '$2b$10$Bb96cjJ9c62HraSCHfW60eBkONpO4B/JT8Hcfl3F2shhrIWRA70Lm', 'patient'),
+(7, 'Riya Adhikari', 'riya@carebridge.com', '$2b$10$9taYzY6E6KFJvvxHsXrXwuLfxqoHAJmUFhwIwqHU9hfm7vp57ho.S', 'dietitian');
 
 -- --------------------------------------------------------
 
@@ -278,7 +283,7 @@ ALTER TABLE `bookings`
 -- AUTO_INCREMENT for table `dietitians`
 --
 ALTER TABLE `dietitians`
-  MODIFY `dietitian_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `dietitian_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT for table `packages`
@@ -302,7 +307,7 @@ ALTER TABLE `payments`
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `user_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+  MODIFY `user_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
 -- AUTO_INCREMENT for table `walk_in_patients`

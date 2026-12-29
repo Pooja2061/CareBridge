@@ -10,6 +10,7 @@ const {
   getPackages,
   createPackage,
   updatePackage,
+  archivePackage,
   deletePackage,
   createWalkInPatient,
   getWalkInPatients,
@@ -25,6 +26,7 @@ router.get('/payments', getPayments);
 router.get('/packages', getPackages);
 router.post('/packages', createPackage);
 router.put('/packages/:id', updatePackage);
+router.patch('/packages/:id/archive', archivePackage);
 router.delete('/packages/:id', deletePackage);
 router.post('/walk-ins', createWalkInPatient);
 router.get('/walk-ins', getWalkInPatients);

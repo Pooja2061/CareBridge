@@ -2,9 +2,17 @@ import React, { useState } from 'react';
 import AdminLoginPage from './pages/AdminLoginPage';
 import AdminDashboardPage from './pages/AdminDashboardPage';
 
+const getStoredUser = () => {
+  try {
+    return JSON.parse(localStorage.getItem('cb_user') || 'null');
+  } catch {
+    return null;
+  }
+};
+
 export default function App() {
   const [token, setToken] = useState(localStorage.getItem('cb_token') || '');
-  const [user, setUser] = useState(JSON.parse(localStorage.getItem('cb_user') || 'null'));
+  const [user, setUser] = useState(getStoredUser);
 
   const handleLoginSuccess = (newToken, newUser) => {
     localStorage.setItem('cb_token', newToken);

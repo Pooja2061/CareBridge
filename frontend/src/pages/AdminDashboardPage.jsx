@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import AdminSidebar from '../components/AdminSidebar';
 import StatCards from '../components/StatCards';
 import PendingConfirmations from '../components/PendingConfirmations';
@@ -11,6 +11,7 @@ import {
   updateBookingStatusApi,
   createWalkInApi,
   savePackageApi,
+  archivePackageApi,
   deletePackageApi,
 } from '../services/adminApi';
 
@@ -30,11 +31,11 @@ export default function AdminDashboardPage({ token, user, onLogout }) {
   const [feedback, setFeedback] = useState({ type: '', msg: '' });
 
   const showNotice = (msg, type = 'success') => {
-    setFeedback({ msg, type });
+    setFeedback({ msg: msg || 'Action completed', type });
     setTimeout(() => setFeedback({ msg: '', type: '' }), 4000);
   };
 
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     try {
       const result = await fetchAdminDashboardData(token);
       if (result.unauthorized) {
@@ -49,12 +50,13 @@ export default function AdminDashboardPage({ token, user, onLogout }) {
       setWalkIns(result.walkIns);
     } catch (err) {
       console.error('Failed to load admin dashboard:', err);
+      showNotice('Failed to load admin dashboard data.', 'error');
     }
-  };
+  }, [token, onLogout]);
 
   useEffect(() => {
     loadData();
-  }, [token]);
+  }, [loadData]);
 
   const handleBookingAction = async (bookingId, status) => {
     const { ok, data } = await updateBookingStatusApi(token, bookingId, status);
@@ -80,6 +82,12 @@ export default function AdminDashboardPage({ token, user, onLogout }) {
       return true;
     }
     return false;
+  };
+
+  const handleArchivePackage = async (packageId) => {
+    const { ok, data } = await archivePackageApi(token, packageId);
+    showNotice(data.message, ok ? 'success' : 'error');
+    if (ok) loadData();
   };
 
   const handleDeletePackage = async (packageId) => {
@@ -150,6 +158,7 @@ export default function AdminDashboardPage({ token, user, onLogout }) {
             packages={packages}
             dietitians={dietitians}
             onSavePackage={handleSavePackage}
+            onArchivePackage={handleArchivePackage}
             onDeletePackage={handleDeletePackage}
           />
         )}
